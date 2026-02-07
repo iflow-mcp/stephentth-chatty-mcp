@@ -10,7 +10,8 @@ import sys
 from mcp.server.fastmcp import FastMCP
 
 from system_engine import tts_system, test_system_voice
-from kokoro_engine import tts_kokoro, tts_kokoro_stream
+# Lazy import kokoro_engine to avoid PortAudio dependency issues
+# from kokoro_engine import tts_kokoro, tts_kokoro_stream
 
 logging.basicConfig(
     level=logging.INFO,
@@ -111,6 +112,9 @@ async def speak(content: str) -> str:
     try:
         if speech_engine == "kokoro":
             try:
+                # Lazy import kokoro_engine to avoid PortAudio dependency at import time
+                from kokoro_engine import tts_kokoro, tts_kokoro_stream
+                
                 if use_streaming:
                     await tts_kokoro_stream(content, speech_speed, volume_level, voice_name)
                 else:
@@ -119,6 +123,10 @@ async def speak(content: str) -> str:
                 logger.warning("Kokoro model files not found, falling back to system TTS")
                 tts_system(content, speech_speed, volume_level)
                 return "WARNING: Kokoro model not found, fallback to system TTS"
+            except ImportError as e:
+                logger.warning(f"Kokoro dependencies not available: {e}, falling back to system TTS")
+                tts_system(content, speech_speed, volume_level)
+                return "WARNING: Kokoro dependencies not available, fallback to system TTS"
         elif speech_engine == "system":
             tts_system(content, speech_speed, volume_level)
         else:
@@ -200,6 +208,9 @@ def test_kokoro_voice(test_message: str, args) -> bool:
             logger.warning("   - $HOME/.kokoro_models/ directory")
             logger.warning("   - $HOME/.chatty-mcp/ directory")
             logger.warning("   - Custom path set via environment variables")
+
+        # Lazy import kokoro_engine
+        from kokoro_engine import tts_kokoro, tts_kokoro_stream
 
         # Run the appropriate test based on streaming mode
         if args.streaming:

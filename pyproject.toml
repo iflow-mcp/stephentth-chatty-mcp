@@ -1,5 +1,5 @@
 [project]
-name = "chatty-mcp"
+name = "iflow-mcp_stephentth-chatty-mcp"
 version = "0.1.0"
 description = "An MCP server that adds voice output to your AI editor"
 readme = "README.md"
